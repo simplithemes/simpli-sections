@@ -80,6 +80,8 @@ module.exports = {
     {
       files: [
         ".eslintrc.cjs",
+        "scripts/*.js",
+        "app/routes/*.jsx",
         "vite.config.{js,ts}",
         ".graphqlrc.{js,ts}",
         "shopify.server.{js,ts}",

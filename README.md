@@ -234,3 +234,9 @@ Shopify:
 Internationalization:
 
 - [Internationalizing your app](https://shopify.dev/docs/apps/best-practices/internationalization/getting-started)
+
+## Adaptive storefront feature branch
+
+Start with [the implementation plan](IMPLEMENTATION_PLAN.md), [staging setup](DEPLOYMENT.md) and [test evidence](TESTING.md). The feature uses the existing Simpli Sections registration and extension. New admin routes are feature-gated. Under Settings, configure the brand, enable the personalization embed, place an Adaptive page block and activate the pixel. The builder publishes app-owned configurations and supports rollback. A staging worker processes AI requests and retention.
+
+Run npm ci, npm run setup, npm test, npm run test:integration, npm run typecheck and shopify app build. Set the staging variables described in .env.example. Review the migration guide before using an existing installation database.

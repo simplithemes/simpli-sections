@@ -1,0 +1,9 @@
+# Personalization and authoring
+Choose a page type, template and sections in Storefront Builder. A draft supports reorder, duplicate, remove, preview, undo/redo and explicit save. Publish atomically updates the live document. Disable removes that page's output, and rollback restores the prior saved publication. The latest five prior layouts are retained.
+
+New and returning are consented browser signals. Session storage identifies a tab visit and local storage records a prior visit. A campaign audience matches utm_campaign. Custom audiences support nested all/any groups and constrained comparisons. Unknown attributes fail comparisons except an explicit missing test. An audience rule is captured into a section on selection; republish after editing rules. For eligible heroes, campaign wins over a custom audience, then visit type, then default. Ties follow page order. Other eligible sections can coexist.
+
+For a rosemary campaign, add a default hero and a second hero targeting Campaign with the campaign value rosemary. Add a returning-visitor section and a product page layout. Assign a real product from the catalog picker. Theme defaults remain the fallback. The admin viewport is a schematic preview. Store-wide ancestry, existing customer segmentation, scheduled publications, cross-page reusable sections and predictive affinity remain incomplete.
+
+
+The builder also supports cart, collection and managed landing-page blocks, product and collection selection, six catalog/content strategies and template-specific design tokens. A tab-local recovery copy is autosaved after edits and scoped by shop, page and the server revision. Save draft persists changes to Shopify. Product history uses at most 12 handles and a 30-day lookback. Related, complementary and recently viewed modules verify availability before linking products.

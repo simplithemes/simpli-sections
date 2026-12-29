@@ -1,0 +1,73 @@
+{% liquid
+  assign live = nil
+  if request.page_type == 'index'
+    assign live = app.metafields.simpli_adaptive.index_live.value
+  elsif request.page_type == 'product'
+    assign live = app.metafields.simpli_adaptive.product_live.value
+  elsif request.page_type == 'collection'
+    assign live = app.metafields.simpli_adaptive.collection_live.value
+  elsif request.page_type == 'cart'
+    assign live = app.metafields.simpli_adaptive.cart_live.value
+  elsif request.page_type == 'page'
+    assign live = app.metafields.simpli_adaptive.page_live.value
+  endif
+%}
+{% if live.enabled and live.layout.version == 1 %}
+  <simpli-adaptive-page data-product="{{ product.handle | escape }}" data-experiment="{{ live.experimentId | escape }}" data-treatment="{{ live.layout.experiment.treatment | escape }}" data-placement="{{ request.page_type | escape }}" style="--simpli-accent: {{ live.layout.accent | escape }}; --simpli-surface: {{ live.layout.tokens.surface | escape }}; --simpli-ink: {{ live.layout.tokens.ink | escape }}; --simpli-font: {{ live.layout.tokens.font | escape }}; --simpli-align: {{ live.layout.tokens.align | escape }}; --simpli-columns: {{ live.layout.tokens.columns | escape }}" {{ block.shopify_attributes }}>
+    {% for section in live.layout.sections %}
+      <section data-rule="{{ section.rule | json | escape }}" data-kind="{{ section.type | escape }}" class="simpli-panel simpli-panel--{{ section.type | downcase | escape }}" data-audience="{{ section.audience | escape }}" data-campaign="{{ section.campaign | escape }}" {% unless section.audience == 'All visitors' %}hidden{% endunless %}>
+        {% if section.type == 'Hero' and section.handle != blank %}
+          {% assign spotlight = all_products[section.handle] %}
+          {% if spotlight.available and spotlight.featured_image %}{{ spotlight.featured_image | image_url: width: 1400 | image_tag: widths: '480,780,1000,1400', sizes: '100vw', alt: spotlight.title }}{% endif %}
+        {% endif %}
+        {% if section.type == 'FAQ' or section.type == 'Delivery details' %}
+          <details><summary>{{ section.title | escape }}</summary><p>{{ section.body | escape | newline_to_br }}</p></details>
+        {% else %}
+        <h2>{{ section.title | escape }}</h2>
+        {% if section.body != blank %}{% case section.type %}
+          {% when 'Product benefits', 'Ingredients', 'Usage instructions', 'Trust details' %}
+            {% assign lines = section.body | newline_to_br | split: '<br />' %}<ul>{% for line in lines %}<li>{{ line | strip | escape }}</li>{% endfor %}</ul>
+          {% when 'Comparison' %}
+            {% assign lines = section.body | newline_to_br | split: '<br />' %}<table><tbody>{% for line in lines %}{% assign cells = line | split: '|' %}<tr>{% for cell in cells %}<td>{{ cell | strip | escape }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+          {% when 'Testimonials' %}<blockquote>{{ section.body | escape | newline_to_br }}</blockquote>
+          {% else %}<p>{{ section.body | escape | newline_to_br }}</p>
+        {% endcase %}{% endif %}{% endif %}
+        {% if section.cta != blank and section.destination != blank %}<a class="simpli-cta" href="{{ section.destination | escape }}">{{ section.cta | escape }}</a>{% endif %}
+        {% case section.type %}
+        {% when 'Related products', 'Complementary products' %}
+          {% if product %}
+            {% assign intent = 'related' %}
+            {% if section.type == 'Complementary products' %}{% assign intent = 'complementary' %}{% endif %}
+            <simpli-recommendations data-url="{{ routes.product_recommendations_url }}.json?product_id={{ product.id }}&amp;limit=4&amp;intent={{ intent }}">
+              <a href="{{ routes.all_products_collection_url }}">Browse products</a>
+            </simpli-recommendations>
+            <script src="{{ 'adaptive-recommendations.js' | asset_url }}" defer></script>
+          {% endif %}
+        {% when 'Products' %}
+          {% if section.handle != blank %}{% assign item = all_products[section.handle] %}{% if item.available %}<a href="{{ item.url }}">{{ item.title | escape }}</a>{% endif %}{% else %}
+          <ul>{% for item in collections.all.products limit: 8 %}{% if item.available %}
+            <li><a href="{{ item.url }}">{% if item.featured_image %}{{ item.featured_image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '240,360,480', alt: item.title }}{% endif %}{{ item.title | escape }}</a></li>
+          {% endif %}{% endfor %}</ul>{% endif %}
+        {% when 'Recently viewed' %}
+          <simpli-recent-products data-current="{{ product.handle | escape }}"></simpli-recent-products>
+          <script src="{{ 'recent-products.js' | asset_url }}" defer></script>
+        {% when 'Newsletter' %}
+          {% form 'customer' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label>Email <input type="email" name="contact[email]" required autocomplete="email"></label>
+            <button type="submit">Subscribe</button>
+            {% if form.posted_successfully? %}<p>Subscription received.</p>{% endif %}
+            {{ form.errors | default_errors }}
+          {% endform %}
+        {% when 'Collection', 'Category navigation' %}
+          {% if section.handle != blank %}{% assign item = collections[section.handle] %}{% if item != blank %}<a href="{{ item.url }}">{{ item.title | escape }}</a>{% endif %}{% else %}<ul>{% for item in collections limit: 6 %}{% unless item.handle == 'frontpage' %}<li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>{% endunless %}{% endfor %}</ul>{% endif %}
+        {% endcase %}
+      </section>
+    {% endfor %}
+  </simpli-adaptive-page>
+{% elsif request.design_mode %}
+  <p>Publish a layout in Simpli Sections to preview this placement.</p>
+{% endif %}
+{% schema %}
+{"name":"Adaptive page","target":"section","stylesheet":"adaptive-page.css","settings":[]}
+{% endschema %}

@@ -17,7 +17,7 @@
             <div class="ss-fc__img">
               {% if product.featured_image %}
                 <img
-                  src="{{ product.featured_image | image_url: width: 600 }}"
+                  width="600" height="{{ 600 | divided_by: product.featured_image.aspect_ratio | round }}" src="{{ product.featured_image | image_url: width: 600 }}"
                   alt="{{ product.title | escape }}"
                   loading="lazy"
                 >

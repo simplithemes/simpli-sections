@@ -1,0 +1,6 @@
+# Application architecture
+The embedded React Router app and legacy Shopify session adapter share a Node process. Each new merchant loader or mutation authenticates through Shopify. Configuration uses the authenticated currentAppInstallation as its owner. A staff user cannot select a different tenant by changing a form field.
+
+The builder reads the merchant catalog from Admin GraphQL. The server validates layout schema version 1 and uses one metafieldsSet mutation with compareDigest for publishing draft and storefront revisions. Liquid reads the live app-data metafield for the page type. The storefront needs no backend request to show default content. The optional embed resolves consented audiences. Product recommendations use Shopify's native recommendations endpoint.
+
+A strict Web Pixel observes Shopify events and the extension's namespaced impression event. A limited reporting key maps incoming events to an installation in SQLite. Reports aggregate rows for the authenticated shop. A Prisma-backed worker performs retention and AI work outside rendering. Redis, PostgreSQL, multi-instance workers and order reconciliation remain follow-up work. See DATABASE_SCHEMA.md before changing deployment topology.

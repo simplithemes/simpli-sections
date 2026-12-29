@@ -4,11 +4,11 @@
 %}
 
 {% if p %}
-<div class="ss-sticky ss-sticky-{{ sid }}" {{ block.shopify_attributes }}>
+<div data-simpli-module="sticky_add_to_cart" data-show-after="{{ block.settings.show_after | escape }}" data-added-text="{{ block.settings.added_text | escape }}" data-button-text="{{ block.settings.button_text | escape }}" class="ss-sticky ss-sticky-{{ sid }}" {{ block.shopify_attributes }}>
   <div class="ss-sticky__inner">
     <div class="ss-sticky__product">
       {% if p.featured_image %}
-        <img src="{{ p.featured_image | image_url: width: 120 }}" alt="{{ p.title | escape }}">
+        <img width="120" height="{{ 120 | divided_by: p.featured_image.aspect_ratio | round }}" src="{{ p.featured_image | image_url: width: 120 }}" alt="{{ p.title | escape }}">
       {% endif %}
       <div>
         <strong>{{ p.title }}</strong>
@@ -32,36 +32,7 @@
   </div>
 </div>
 
-<script>
-(() => {
-  const root = document.querySelector('.ss-sticky-{{ sid }}');
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = '1';
 
-  const btn = root.querySelector('.ss-sticky__btn');
-  const select = root.querySelector('.ss-sticky__variant');
-
-  window.addEventListener('scroll', () => {
-    root.classList.toggle('is-visible', window.scrollY > {{ block.settings.show_after }});
-  }, { passive:true });
-
-  btn.addEventListener('click', async () => {
-    btn.disabled = true;
-    try{
-      await fetch('/cart/add.js',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({id:Number(select.value),quantity:1})
-      });
-      document.dispatchEvent(new CustomEvent('cart:refresh'));
-      document.dispatchEvent(new CustomEvent('cart:open'));
-      btn.textContent='{{ block.settings.added_text }}';
-      setTimeout(()=>btn.textContent='{{ block.settings.button_text }}',1400);
-    }catch(e){ btn.textContent='Try again'; }
-    btn.disabled = false;
-  });
-})();
-</script>
 
 <style>
 .ss-sticky-{{ sid }}{
@@ -151,6 +122,7 @@
 
 {% schema %}
 {
+  "javascript": "sticky_add_to_cart.js",
   "name": "SS Sticky Add To Cart",
   "target": "section",
   "settings": [

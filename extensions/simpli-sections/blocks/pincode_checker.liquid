@@ -1,6 +1,6 @@
 {% assign uid = block.id | replace: '-', '_' %}
 
-<section class="ss-pin ss-pin-{{ uid }}">
+<section data-simpli-module="pincode_checker" data-error-text="{{ block.settings.error_text | escape }}" data-success-text="{{ block.settings.success_text | escape }}" class="ss-pin ss-pin-{{ uid }}">
   <div class="ss-pin__box">
     <div>
       <span>{{ block.settings.badge }}</span>
@@ -93,30 +93,11 @@
   }
 </style>
 
-<script>
-  (function () {
-    const section = document.querySelector('.ss-pin-{{ uid }}');
-    if (!section) return;
 
-    const input = section.querySelector('input');
-    const button = section.querySelector('button');
-    const result = section.querySelector('.ss-pin__result');
-
-    button.addEventListener('click', function () {
-      const value = input.value.trim();
-
-      if (value.length < 4) {
-        result.textContent = '{{ block.settings.error_text }}';
-        return;
-      }
-
-      result.textContent = '{{ block.settings.success_text }}'.replace('[pin]', value);
-    });
-  })();
-</script>
 
 {% schema %}
 {
+  "javascript": "pincode_checker.js",
   "name": "Pincode Checker",
   "target": "section",
   "settings": [

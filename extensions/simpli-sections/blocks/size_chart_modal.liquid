@@ -2,7 +2,7 @@
   assign sid = block.id | replace: '_', ''
 %}
 
-<div class="ss-sc ss-sc-{{ sid }}" {{ block.shopify_attributes }}>
+<div data-simpli-module="size_chart_modal" class="ss-sc ss-sc-{{ sid }}" {{ block.shopify_attributes }}>
   <button type="button" class="ss-sc__trigger">
     {{ block.settings.button_text }}
   </button>
@@ -19,7 +19,7 @@
 
       {% if block.settings.image %}
         <img
-          src="{{ block.settings.image | image_url: width: 900 }}"
+          width="900" height="{{ 900 | divided_by: block.settings.image.aspect_ratio | round }}" src="{{ block.settings.image | image_url: width: 900 }}"
           alt="{{ block.settings.heading | escape }}"
           loading="lazy"
         >
@@ -34,38 +34,7 @@
   </div>
 </div>
 
-<script>
-(() => {
-  const root = document.querySelector('.ss-sc-{{ sid }}');
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = '1';
 
-  const modal = root.querySelector('.ss-sc__modal');
-  const open = root.querySelector('.ss-sc__trigger');
-  const close = root.querySelector('.ss-sc__close');
-  const overlay = root.querySelector('.ss-sc__overlay');
-
-  const show = () => {
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-    document.documentElement.style.overflow = 'hidden';
-  };
-
-  const hide = () => {
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.documentElement.style.overflow = '';
-  };
-
-  open.addEventListener('click', show);
-  close.addEventListener('click', hide);
-  overlay.addEventListener('click', hide);
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && modal.classList.contains('is-open')) hide();
-  });
-})();
-</script>
 
 <style>
 .ss-sc-{{ sid }}{
@@ -163,6 +132,7 @@
 
 {% schema %}
 {
+  "javascript": "size_chart_modal.js",
   "name": "SS Size Chart Modal",
   "target": "section",
   "settings": [

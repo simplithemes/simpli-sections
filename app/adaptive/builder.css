@@ -1,0 +1,62 @@
+.adaptive {
+  max-width: 1500px;
+  margin: auto;
+  padding: 24px;
+  font: 15px/1.5 system-ui;
+  color: #242b28;
+}
+.adaptive .workspace {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) minmax(220px, 3fr) minmax(
+      180px,
+      1fr
+    );
+  gap: 16px;
+}
+.adaptive aside,
+.adaptive article,
+.adaptive section {
+  background: white;
+  padding: 16px;
+  border: 1px solid #d4dbd7;
+  border-radius: 10px;
+}
+.adaptive label,
+.adaptive aside button {
+  display: block;
+  margin: 10px 0;
+  width: 100%;
+}
+.adaptive input,
+.adaptive select,
+.adaptive textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 6px;
+}
+.adaptive button {
+  border: 1px solid #b5c0b8;
+  background: white;
+  border-radius: 6px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+.adaptive button[aria-pressed="true"] {
+  background: #e0ede5;
+}
+.adaptive form {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.adaptive section {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .adaptive .workspace {
+    grid-template-columns: 1fr;
+  }
+}

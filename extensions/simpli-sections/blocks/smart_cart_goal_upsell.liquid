@@ -3,7 +3,7 @@
   assign upsell = block.settings.upsell_product
 %}
 
-<div class="ss-cg ss-cg-{{ sid }}" {{ block.shopify_attributes }}>
+<div data-simpli-module="smart_cart_goal_upsell" data-goal="{{ block.settings.goal | times: 100 | escape }}" data-iso-code="{{ cart.currency.iso_code | escape }}" data-reward-text="{{ block.settings.reward_text | escape }}" data-success-text="{{ block.settings.success_text | escape }}" data-added-text="{{ block.settings.added_text | escape }}" data-button-text="{{ block.settings.button_text | escape }}" class="ss-cg ss-cg-{{ sid }}" {{ block.shopify_attributes }}>
   <div class="ss-cg__box">
     <div class="ss-cg__top">
       {% if block.settings.heading != blank %}
@@ -21,7 +21,7 @@
       <div class="ss-cg__upsell">
         {% if upsell.featured_image %}
           <img
-            src="{{ upsell.featured_image | image_url: width: 160 }}"
+            width="160" height="{{ 160 | divided_by: upsell.featured_image.aspect_ratio | round }}" src="{{ upsell.featured_image | image_url: width: 160 }}"
             alt="{{ upsell.title | escape }}"
           >
         {% endif %}
@@ -42,81 +42,7 @@
   </div>
 </div>
 
-<script>
-(() => {
-  const root = document.querySelector('.ss-cg-{{ sid }}');
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = '1';
 
-  const goal = {{ block.settings.goal | times: 100 }};
-  const msg = root.querySelector('.ss-cg__msg');
-  const fill = root.querySelector('.ss-cg__bar span');
-  const btn = root.querySelector('button[data-id]');
-
-  const money = cents => {
-    try {
-      return new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: '{{ cart.currency.iso_code }}'
-      }).format(cents / 100);
-    } catch(e) {
-      return (cents / 100).toFixed(2);
-    }
-  };
-
-  async function update(){
-    try {
-      const cart = await fetch('/cart.js').then(r => r.json());
-      const left = Math.max(goal - cart.total_price, 0);
-      const progress = Math.min((cart.total_price / goal) * 100, 100);
-
-      fill.style.width = progress + '%';
-
-      msg.textContent = left > 0
-        ? money(left) + ' away from {{ block.settings.reward_text }}'
-        : '{{ block.settings.success_text }}';
-    } catch(e) {}
-  }
-
-  if (btn) {
-    btn.addEventListener('click', async () => {
-      btn.disabled = true;
-
-      try {
-        await fetch('/cart/add.js', {
-          method:'POST',
-          headers:{
-            'Content-Type':'application/json',
-            'Accept':'application/json'
-          },
-          body:JSON.stringify({
-            id:Number(btn.dataset.id),
-            quantity:1
-          })
-        });
-
-        document.dispatchEvent(new CustomEvent('cart:refresh'));
-        document.dispatchEvent(new CustomEvent('cart:open'));
-
-        await update();
-
-        btn.textContent='{{ block.settings.added_text }}';
-
-        setTimeout(() => {
-          btn.textContent='{{ block.settings.button_text }}';
-        }, 1400);
-      } catch(e) {
-        btn.textContent='Try again';
-      }
-
-      btn.disabled = false;
-    });
-  }
-
-  document.addEventListener('cart:refresh', update);
-  update();
-})();
-</script>
 
 <style>
 .ss-cg-{{ sid }}{
@@ -220,6 +146,7 @@
 
 {% schema %}
 {
+  "javascript": "smart_cart_goal_upsell.js",
   "name": "SS Cart Goal Upsell",
   "target": "section",
   "settings": [

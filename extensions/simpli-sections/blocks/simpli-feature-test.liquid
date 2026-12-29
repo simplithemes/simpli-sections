@@ -9,11 +9,12 @@
 </div>
 
 {{ 'simpli-feature-engine.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'simpli-feature-engine.js' | asset_url }}" defer></script>
+
 
 {% schema %}
 {
   "name": "Simpli Feature Test",
+  "javascript": "simpli-feature-engine.js",
   "target": "section",
   "settings": [
     {

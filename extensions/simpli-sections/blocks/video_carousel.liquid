@@ -2,7 +2,7 @@
   assign sid = block.id | replace: '_', ''
 %}
 
-<div class="ss-vc ss-vc-{{ sid }}" {{ block.shopify_attributes }}>
+<div data-simpli-module="video_carousel" class="ss-vc ss-vc-{{ sid }}" {{ block.shopify_attributes }}>
   <div class="ss-vc__wrap">
 
     {% if block.settings.heading != blank %}
@@ -35,27 +35,7 @@
   </div>
 </div>
 
-<script>
-(() => {
-  const root = document.querySelector('.ss-vc-{{ sid }}');
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = '1';
 
-  const videos = root.querySelectorAll('video');
-
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.play().catch(() => {});
-      } else {
-        entry.target.pause();
-      }
-    });
-  }, { threshold: 0.6 });
-
-  videos.forEach(v => io.observe(v));
-})();
-</script>
 
 <style>
 .ss-vc-{{ sid }}{
@@ -102,6 +82,7 @@
 
 {% schema %}
 {
+  "javascript": "video_carousel.js",
   "name": "SS Video Carousel",
   "target": "section",
   "settings": [
