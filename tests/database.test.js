@@ -1,3 +1,4 @@
+import { recordEvent } from "../app/adaptive/ingestion.server.js";
 import {
   saveReceipt,
   summarizeReceipts,
@@ -55,6 +56,16 @@ test("additive migrations preserve sessions, deduplicate per shop and cascade an
       db.visitorEvent.create({ data: { shop: "a.test", ...event } }),
       (e) => e.code === "P2002",
     );
+    // A replay with a regenerated session ID must not consume another allowance.
+    await db.trackingInstallation.update({
+      where: { shop: "a.test" },
+      data: { enabled: true, sessionLimit: 1 },
+    });
+    await recordEvent(db, "a.test", { ...event, sessionId: "retry" });
+    assert.equal(await db.meteredSession.count({ where: { shop: "a.test" } }), 0);
+    const fresh = { ...event, eventId: "new-event", sessionId: "new-session" };
+    assert.equal(await recordEvent(db, "a.test", fresh), "accepted");
+    assert.equal(await db.meteredSession.count({ where: { shop: "a.test" } }), 1);
     const shop = "a.test",
       now = new Date(),
       ref = "test-order";
