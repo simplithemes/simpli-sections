@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import PropTypes from "prop-types";
+import { sectionPropType } from "../data/section-prop-type";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useOutletContext } from "react-router";
 import {
   BUSINESS_CATEGORIES,
@@ -65,19 +67,6 @@ function PreviewShell({ section, compact, children }) {
         {children}
       </div>
     </div>
-  );
-}
-
-function MiniText({ width = "70%", height = 10, light = false }) {
-  return (
-    <div
-      style={{
-        width,
-        height,
-        borderRadius: 999,
-        background: light ? "rgba(255,255,255,0.72)" : "rgba(15,23,42,0.16)",
-      }}
-    />
   );
 }
 
@@ -302,7 +291,7 @@ function TrustPreview({ compact }) {
       {[0, 1, 2, 3].map((item) => (
         <div key={item} style={{ borderRadius: compact ? 10 : 16, background: "rgba(255,255,255,0.92)", padding: compact ? 7 : 13, display: "flex", gap: compact ? 6 : 10, alignItems: "center" }}>
           <div style={{ width: compact ? 18 : 34, height: compact ? 18 : 34, borderRadius: 999, background: "rgba(15,23,42,0.14)", display: "grid", placeItems: "center", fontSize: compact ? 8 : 14 }}>
-            {["✓", "₹", "↺", "★"][item]}
+            {["âœ“", "â‚¹", "â†º", "â˜…"][item]}
           </div>
           <div style={{ display: "grid", gap: compact ? 4 : 6, flex: 1 }}>
             <PreviewLabel compact={compact}>{["Secure", "COD", "Returns", "Quality"][item]}</PreviewLabel>
@@ -319,8 +308,8 @@ function TestimonialsPreview({ compact }) {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: compact ? 6 : 12, alignContent: "center" }}>
       {[0, 1, 2].map((item) => (
         <div key={item} style={{ borderRadius: compact ? 10 : 16, background: "rgba(255,255,255,0.92)", padding: compact ? 7 : 14, display: "grid", gap: compact ? 6 : 10 }}>
-          <PreviewLabel compact={compact}>★★★★★</PreviewLabel>
-          <PreviewLabel compact={compact} muted>"Looks premium and converts."</PreviewLabel>
+          <PreviewLabel compact={compact}>â˜…â˜…â˜…â˜…â˜…</PreviewLabel>
+          <PreviewLabel compact={compact} muted>&quot;Looks premium and converts.&quot;</PreviewLabel>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <div style={{ width: compact ? 18 : 30, height: compact ? 18 : 30, borderRadius: 999, background: "rgba(15,23,42,0.14)" }} />
             <PreviewLabel compact={compact}>Aarav</PreviewLabel>
@@ -602,25 +591,30 @@ function SectionCard({ section, isUnlocked, isInstalled, onPreview, installHref,
 }
 
 function PreviewModal({ section, onClose, isUnlocked, installHref, upgradeHref }) {
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    if (section) dialogRef.current?.showModal();
+  }, [section]);
   if (!section) return null;
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 50,
-        background: "rgba(15,23,42,0.58)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 18,
-        fontFamily: appFont,
-      }}
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="section-preview-title"
+      onCancel={onClose}
+      style={{ padding: 0, border: 0, borderRadius: 22, maxWidth: "calc(100vw - 36px)", overflow: "visible" }}
     >
+      <button
+        type="button"
+        aria-label="Dismiss section preview"
+        tabIndex={-1}
+        onClick={onClose}
+        style={{ position: "fixed", inset: 0, border: 0, background: "rgba(15,23,42,0.58)" }}
+      />
       <div
         style={{
+          position: "relative",
+          maxWidth: "calc(100vw - 36px)",
           width: "min(980px, 100%)",
           maxHeight: "92vh",
           overflow: "auto",
@@ -630,17 +624,17 @@ function PreviewModal({ section, onClose, isUnlocked, installHref, upgradeHref }
           color: "#111827",
           fontFamily: appFont,
         }}
-        onClick={(event) => event.stopPropagation()}
       >
         <div style={{ padding: 18, borderBottom: "1px solid rgba(15,23,42,0.08)", display: "flex", justifyContent: "space-between", gap: 12 }}>
           <div>
             <div style={{ fontSize: 12, color: "#6b7280", fontWeight: 800 }}>
               {section.sectionTypeLabel} / {section.designName}
             </div>
-            <h2 style={{ margin: "4px 0 0", fontSize: 24, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{section.title}</h2>
+            <h2 id="section-preview-title" style={{ margin: "4px 0 0", fontSize: 24, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{section.title}</h2>
           </div>
           <button
             type="button"
+            aria-label="Close section preview"
             onClick={onClose}
             style={{
               width: 36,
@@ -720,7 +714,7 @@ function PreviewModal({ section, onClose, isUnlocked, installHref, upgradeHref }
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -810,6 +804,94 @@ function PackCard({ pack, sectionsByHandle }) {
     </div>
   );
 }
+
+PreviewShell.propTypes = {
+  section: sectionPropType,
+  compact: PropTypes.bool,
+  children: PropTypes.node,
+};
+
+PreviewLabel.propTypes = {
+  children: PropTypes.node,
+  compact: PropTypes.bool,
+  muted: PropTypes.bool,
+  inverse: PropTypes.bool,
+};
+
+PreviewHeading.propTypes = {
+  children: PropTypes.node,
+  compact: PropTypes.bool,
+  inverse: PropTypes.bool,
+};
+
+ProductVisual.propTypes = {
+  compact: PropTypes.bool,
+  tone: PropTypes.string,
+};
+
+ProductCard.propTypes = {
+  compact: PropTypes.bool,
+  name: PropTypes.string,
+  price: PropTypes.string,
+  badge: PropTypes.string,
+};
+
+PreviewArtwork.propTypes = {
+  section: sectionPropType,
+  compact: PropTypes.bool,
+};
+
+StatusPill.propTypes = {
+  section: sectionPropType,
+  isUnlocked: PropTypes.bool,
+  isInstalled: PropTypes.bool,
+};
+
+SectionCard.propTypes = {
+  section: sectionPropType,
+  isUnlocked: PropTypes.bool,
+  isInstalled: PropTypes.bool,
+  onPreview: PropTypes.func,
+  installHref: PropTypes.string,
+  upgradeHref: PropTypes.string,
+};
+
+PreviewModal.propTypes = {
+  section: sectionPropType,
+  onClose: PropTypes.func,
+  isUnlocked: PropTypes.bool,
+  installHref: PropTypes.string,
+  upgradeHref: PropTypes.string,
+};
+
+InfoBlock.propTypes = {
+  title: PropTypes.string,
+  text: PropTypes.string,
+};
+
+InfoList.propTypes = {
+  title: PropTypes.string,
+  items: PropTypes.arrayOf(PropTypes.string),
+};
+
+PackCard.propTypes = {
+  pack: PropTypes.shape({ image: PropTypes.string, title: PropTypes.string, description: PropTypes.string, bestFor: PropTypes.arrayOf(PropTypes.string), sections: PropTypes.arrayOf(PropTypes.string) }),
+  sectionsByHandle: PropTypes.instanceOf(Map),
+};
+
+const compactPreviewProps = { compact: PropTypes.bool };
+HeaderPreview.propTypes = compactPreviewProps;
+HeroPreview.propTypes = compactPreviewProps;
+CollectionPreview.propTypes = compactPreviewProps;
+ProductShowcasePreview.propTypes = compactPreviewProps;
+TrustPreview.propTypes = compactPreviewProps;
+TestimonialsPreview.propTypes = compactPreviewProps;
+CategoryGridPreview.propTypes = compactPreviewProps;
+OfferPreview.propTypes = compactPreviewProps;
+VideoPreview.propTypes = compactPreviewProps;
+BrandStoryPreview.propTypes = compactPreviewProps;
+FaqPreview.propTypes = compactPreviewProps;
+FooterPreview.propTypes = compactPreviewProps;
 
 export default function AppHome() {
   const location = useLocation();

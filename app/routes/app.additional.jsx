@@ -1,3 +1,5 @@
+import PropTypes from "prop-types";
+import { sectionPropType } from "../data/section-prop-type";
 import { useLoaderData, useLocation } from "react-router";
 import { authenticate } from "../shopify.server";
 import { SECTION_CATALOG } from "../data/sections";
@@ -68,7 +70,7 @@ async function getSectionAccess(admin) {
 
   const hasUnlimitedPlan = activeSubscriptions.some(
     (sub) =>
-      sub?.name === "Simpli Sections — Unlimited Access" &&
+      sub?.name === "Simpli Sections â€” Unlimited Access" &&
       sub?.status === "ACTIVE",
   );
 
@@ -238,7 +240,7 @@ function SectionCard({ section, unlocked, browseHref, themeEditorHref }) {
             textDecoration: "none",
           }}
         >
-          Add to theme editor →
+          Add to theme editor â†’
         </a>
       ) : (
         <a
@@ -262,6 +264,13 @@ function SectionCard({ section, unlocked, browseHref, themeEditorHref }) {
     </div>
   );
 }
+
+SectionCard.propTypes = {
+  section: sectionPropType,
+  unlocked: PropTypes.bool,
+  browseHref: PropTypes.string,
+  themeEditorHref: PropTypes.string,
+};
 
 export default function AdditionalPage() {
   const data = useLoaderData();
@@ -620,7 +629,7 @@ export default function AdditionalPage() {
                   textDecoration: "none",
                 }}
               >
-                View Unlimited plan →
+                View Unlimited plan â†’
               </a>
             )}
           </div>

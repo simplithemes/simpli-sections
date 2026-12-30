@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { entitlements } from "../adaptive/entitlements.server";
 import { useState } from "react";
 import { Form, useLoaderData, useActionData } from "react-router";
@@ -127,6 +128,17 @@ function Rules({ rule, onChange }) {
     </>
   );
 }
+Rules.propTypes = {
+  onChange: PropTypes.func.isRequired,
+  rule: PropTypes.shape({
+    mode: PropTypes.oneOf(["all", "any"]),
+    rules: PropTypes.arrayOf(PropTypes.object),
+    field: PropTypes.string,
+    operator: PropTypes.string,
+    value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  }).isRequired,
+};
+
 export default function Audiences() {
   const { items, digest } = useLoaderData(),
     result = useActionData(),
