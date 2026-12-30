@@ -6,6 +6,9 @@ application_url = "https://simpli-sections-production.up.railway.app"
 embedded = true
 handle = "simpli-sections"
 
+[network_access]
+allowed_sources = ["https://simpli-sections-production.up.railway.app"]
+
 [access_scopes]
 scopes = "read_products,write_pixels,read_customer_events,read_orders"
 
