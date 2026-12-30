@@ -6,6 +6,7 @@ export async function action({ request }) {
   const { topic, shop, payload } = await authenticate.webhook(request);
   if (topic === "SHOP_REDACT") {
     await db.$transaction([
+      db.uninstallReceipt.deleteMany({ where: { shop } }),
       db.session.deleteMany({ where: { shop } }),
       db.trackingInstallation.deleteMany({ where: { shop } }),
       db.privacyExport.deleteMany({ where: { shop } }),

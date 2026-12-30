@@ -122,6 +122,7 @@ test("built request handler enforces reporting keys, size limits, idempotency an
       ...headers,
       "X-Shopify-Topic": "app/uninstalled",
       "X-Shopify-Webhook-Id": "uninstall-delivery",
+      "X-Shopify-Event-Id": "first-uninstall",
     };
     assert.equal(
       (await post("/webhooks/app/uninstalled", body, uninstallHeaders)).status,
@@ -141,13 +142,42 @@ test("built request handler enforces reporting keys, size limits, idempotency an
         accessToken: "fresh-fixture",
       },
     });
+    await db.trackingInstallation.update({
+      where: { shop },
+      data: { enabled: true },
+    });
+    const replay = {
+      ...uninstallHeaders,
+      "X-Shopify-Webhook-Id": "retry-delivery",
+    };
+    assert.equal(
+      (await post("/webhooks/app/uninstalled", body, replay)).status,
+      200,
+    );
+    assert.equal(
+      (await db.trackingInstallation.findUniqueOrThrow({ where: { shop } }))
+        .enabled,
+      true,
+    );
     assert.equal(
       (await db.session.findUniqueOrThrow({ where: { id: oldSession.id } }))
         .state,
       "reinstalled",
     );
+    const secondUninstall = {
+      ...uninstallHeaders,
+      "X-Shopify-Event-Id": "second-uninstall",
+      "X-Shopify-Webhook-Id": "second-delivery",
+    };
+    assert.equal(
+      (await post("/webhooks/app/uninstalled", body, secondUninstall)).status,
+      200,
+    );
+    assert.equal(await db.session.count({ where: { shop } }), 0);
+    assert.equal(await db.uninstallReceipt.count({ where: { shop } }), 2);
     for (let i = 0; i < 2; i++)
       assert.equal((await post("/webhooks", body, headers)).status, 200);
+    assert.equal(await db.uninstallReceipt.count({ where: { shop } }), 0);
     assert.equal(await db.visitorEvent.count(), 0);
   } finally {
     await db.$disconnect();
