@@ -5,8 +5,7 @@ import { useLoaderData, useLocation } from "react-router";
 import { authenticate } from "../shopify.server";
 import { SECTION_CATALOG } from "../data/sections";
 
-const META_NAMESPACE = "simpli_sections";
-const META_KEY = "unlocked_sections";
+import { reconcileSectionAccess } from "../data/section-access.server";
 
 const FILTERS = [
   { label: "All", value: "all" },
@@ -21,122 +20,14 @@ const FILTERS = [
   { label: "Trending", value: "trending" },
 ];
 
-async function getShopAndUnlocked(admin) {
-  const query = `#graphql
-    query {
-      shop {
-        id
-        metafield(namespace: "${META_NAMESPACE}", key: "${META_KEY}") {
-          value
-        }
-      }
-      currentAppInstallation {
-        activeSubscriptions {
-          id
-          name
-          status
-          test
-        }
-      }
-    }
-  `;
-
-  const resp = await admin.graphql(query);
-  const json = await resp.json();
-
-  const shop = json?.data?.shop;
-  const unlockedValue = shop?.metafield?.value || "";
-
-  const unlocked = unlockedValue
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const activeSubscriptions =
-    json?.data?.currentAppInstallation?.activeSubscriptions || [];
-
-  return {
-    shopId: shop?.id,
-    unlocked,
-    activeSubscriptions,
-  };
-}
-
-async function setUnlocked(admin, shopId, unlockedList) {
-  const mutation = `#graphql
-    mutation MetafieldsSet($metafields: [MetafieldsSetInput!]!) {
-      metafieldsSet(metafields: $metafields) {
-        userErrors {
-          field
-          message
-        }
-        metafields {
-          id
-          key
-          value
-        }
-      }
-    }
-  `;
-
-  const normalizedUnlocked = [...new Set(unlockedList)].sort();
-
-  const resp = await admin.graphql(mutation, {
-    variables: {
-      metafields: [
-        {
-          namespace: META_NAMESPACE,
-          key: META_KEY,
-          type: "single_line_text_field",
-          ownerId: shopId,
-          value: normalizedUnlocked.join(","),
-        },
-      ],
-    },
-  });
-
-  const json = await resp.json();
-  const errors = json?.data?.metafieldsSet?.userErrors || [];
-
-  if (errors.length) {
-    throw new Error(errors.map((e) => e.message).join(" | "));
-  }
-}
-
 export async function loader({ request }) {
   const { admin } = await authenticate.admin(request);
   const url = new URL(request.url);
-
-  const { shopId, unlocked, activeSubscriptions } =
-    await getShopAndUnlocked(admin);
-
-  const hasUnlimitedPlan = activeSubscriptions.some(
-    (sub) =>
-      sub?.name === "Simpli Sections â€” Unlimited Access" &&
-      sub?.status === "ACTIVE",
-  );
-
-  let nextUnlocked = [...unlocked];
-
-  if (hasUnlimitedPlan && !nextUnlocked.includes("__all_access__")) {
-    nextUnlocked.push("__all_access__");
-  }
-
-  if (!hasUnlimitedPlan && nextUnlocked.includes("__all_access__")) {
-    nextUnlocked = nextUnlocked.filter((item) => item !== "__all_access__");
-  }
-
-  nextUnlocked = [...new Set(nextUnlocked)].sort();
-
-  const normalizedUnlocked = [...new Set(unlocked)].sort();
-
-  const changed =
-    nextUnlocked.length !== normalizedUnlocked.length ||
-    nextUnlocked.some((item, i) => item !== normalizedUnlocked[i]);
-
-  if (changed && shopId) {
-    await setUnlocked(admin, shopId, nextUnlocked);
-  }
+  const {
+    unlocked: nextUnlocked,
+    activeSubscriptions,
+    hasUnlimitedPlan,
+  } = await reconcileSectionAccess(admin);
 
   return {
     status: url.searchParams.get("status") || "",

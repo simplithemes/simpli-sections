@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 
-const PLAN_NAME = "Simpli Sections — Unlimited Access";
+import { UNLIMITED_PLAN_NAME as PLAN_NAME } from "../data/section-access.server";
 const PLAN_PRICE = 19.0;
 const PLAN_CURRENCY = "USD";
 
