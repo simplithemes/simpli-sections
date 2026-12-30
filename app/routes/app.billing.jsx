@@ -619,7 +619,7 @@ function UnlimitedPlanCard({ hasUnlimitedPlan, location }) {
               fontWeight: 950,
             }}
           >
-            âœ“ Unlimited Active
+            Unlimited active
           </div>
         ) : (
           <a
@@ -1093,21 +1093,25 @@ export default function BillingPage() {
                 flexWrap: "wrap",
               }}
             >
-              <a
-                href={`/app/upgrade${location.search || ""}`}
-                style={{
-                  padding: "11px 15px",
-                  borderRadius: 13,
-                  background: "#ffffff",
-                  color: "#111827",
-                  textDecoration: "none",
-                  fontWeight: 950,
-                  fontSize: 13,
-                  boxShadow: "0 10px 24px rgba(0,0,0,0.18)",
-                }}
-              >
-                Get Unlimited Access
-              </a>
+              {data.hasUnlimitedPlan ? (
+                <strong style={{ alignSelf: "center" }}>Unlimited access is active</strong>
+              ) : (
+                <a
+                  href={`/app/upgrade${location.search || ""}`}
+                  style={{
+                    padding: "11px 15px",
+                    borderRadius: 13,
+                    background: "#ffffff",
+                    color: "#111827",
+                    textDecoration: "none",
+                    fontWeight: 950,
+                    fontSize: 13,
+                    boxShadow: "0 10px 24px rgba(0,0,0,0.18)",
+                  }}
+                >
+                  Get Unlimited Access
+                </a>
+              )}
 
               <a
                 href={`/app/additional${location.search || ""}`}
@@ -1128,7 +1132,7 @@ export default function BillingPage() {
           </div>
         </div>
 
-        <HowItWorksCard />
+        {!data.hasUnlimitedPlan && <HowItWorksCard />}
 
         <div
           className="simpli-filter-row"
