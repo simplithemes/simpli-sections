@@ -116,3 +116,10 @@ model MeteredSession {
 
   @@id([shop, period, sessionId])
 }
+
+model UninstallReceipt {
+  shop    String
+  eventId String
+
+  @@id([shop, eventId])
+}

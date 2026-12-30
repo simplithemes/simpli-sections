@@ -4,8 +4,7 @@ import { useLoaderData, useLocation } from "react-router";
 import { authenticate } from "../shopify.server";
 import { SECTION_CATALOG } from "../data/sections";
 
-const META_NAMESPACE = "simpli_sections";
-const META_KEY = "unlocked_sections";
+import { readSectionAccess } from "../data/section-access.server";
 
 function getTemplateFromPlacement(placement = "") {
   const value = placement.toLowerCase();
@@ -36,57 +35,15 @@ function buildThemeEditorUrl({
   return `/admin/themes/current/editor?${params.toString()}`;
 }
 
-async function getSectionAccess(admin) {
-  const query = `#graphql
-    query {
-      shop {
-        myshopifyDomain
-        metafield(namespace: "${META_NAMESPACE}", key: "${META_KEY}") {
-          value
-        }
-      }
-      currentAppInstallation {
-        activeSubscriptions {
-          id
-          name
-          status
-          test
-        }
-      }
-    }
-  `;
-
-  const resp = await admin.graphql(query);
-  const json = await resp.json();
-
-  const unlockedValue = json?.data?.shop?.metafield?.value || "";
-  const unlocked = unlockedValue
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const activeSubscriptions =
-    json?.data?.currentAppInstallation?.activeSubscriptions || [];
-
-  const hasUnlimitedPlan = activeSubscriptions.some(
-    (sub) =>
-      sub?.name === "Simpli Sections â€” Unlimited Access" &&
-      sub?.status === "ACTIVE",
-  );
-
-  return {
-    shop: json?.data?.shop?.myshopifyDomain || "",
-    unlocked,
-    activeSubscriptions,
-    hasUnlimitedPlan,
-  };
-}
-
 export async function loader({ request }) {
   const { admin } = await authenticate.admin(request);
 
-  const { shop, unlocked, activeSubscriptions, hasUnlimitedPlan } =
-    await getSectionAccess(admin);
+  const {
+    shop,
+    unlocked,
+    activeSubscriptions,
+    hasActiveSubscription: hasUnlimitedPlan,
+  } = await readSectionAccess(admin);
 
   const liveSections = SECTION_CATALOG.filter(
     (section) => section.status === "live",

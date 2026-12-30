@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLoaderData } from "react-router";
 import { authenticate } from "../shopify.server";
 
-const PLAN_NAME = "Simpli Sections — Unlimited Access";
+import { UNLIMITED_PLAN_NAME as PLAN_NAME } from "../data/section-access.server";
 const PLAN_PRICE = 19.0;
 const PLAN_CURRENCY = "USD";
 
@@ -25,7 +25,7 @@ export async function loader({ request }) {
     });
   }
 
-  const { admin } = await authenticate.admin(request);
+  const { admin, session } = await authenticate.admin(request);
 
   const appUrl = process.env.SHOPIFY_APP_URL;
   if (!appUrl) {
@@ -69,7 +69,8 @@ export async function loader({ request }) {
   const variables = {
     name: PLAN_NAME,
     returnUrl: returnUrl.toString(),
-    test: process.env.NODE_ENV !== "production",
+    test: process.env.NODE_ENV !== "production" ||
+      session.shop === process.env.SIMPLI_BILLING_TEST_SHOP,
     replacementBehavior: "STANDARD",
     lineItems: [
       {

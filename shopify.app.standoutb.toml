@@ -3,28 +3,28 @@
 
 client_id = "1834e252e45d75072a226db1f3ce1f20"
 name = "Simpli Sections"
-application_url = "https://simpli-sections-production.up.railway.app"
+application_url = "https://simpli-standoutb-staging-production.up.railway.app"
 embedded = true
 handle = "simpli-sections"
 
 [network_access]
-allowed_sources = ["https://simpli-sections-production.up.railway.app"]
+allowed_sources = ["https://simpli-standoutb-staging-production.up.railway.app"]
 
 [access_scopes]
 scopes = "read_products,write_pixels,read_customer_events"
 
 [build]
 dev_store_url = "standoutb.myshopify.com"
-automatically_update_urls_on_dev = true
+automatically_update_urls_on_dev = false
 
 [webhooks]
 api_version = "2026-04"
 
 [auth]
 redirect_urls = [
-  "https://simpli-sections-production.up.railway.app/auth/callback",
-  "https://simpli-sections-production.up.railway.app/auth/shopify/callback",
-  "https://simpli-sections-production.up.railway.app/api/auth/callback"
+  "https://simpli-standoutb-staging-production.up.railway.app/auth/callback",
+  "https://simpli-standoutb-staging-production.up.railway.app/auth/shopify/callback",
+  "https://simpli-standoutb-staging-production.up.railway.app/api/auth/callback"
 ]
 
 [pos]
