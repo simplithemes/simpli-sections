@@ -12,7 +12,7 @@
 | Runtime size | 5,764 bytes packaged, 2,131 bytes gzip, excluding optional recommendation modules and pixel. |
 | Dependency audit | After compatible upgrades, npm audit --omit=dev reported 12 high and 3 moderate advisories. No critical advisories remained in that scan. A further matched React Router upgrade encountered npm peer resolution conflicts. |
 | Repository lint | Outstanding errors include legacy component prop validation and accessibility findings. |
-| Theme and checkout E2E | Pending. Shopify CLI selected standoutb.myshopify.com but requested its storefront password. A separate authenticated CLI Admin API query returned a dev-store access error. |
+| Theme and checkout E2E | The standoutb configuration started successfully and the local /health endpoint returned ok. Shopify granted read_customer_events, read_products and write_pixels. Theme-editor and checkout E2E remain pending. Order and refund webhooks require protected customer data approval. |
 | OpenAI provider | Structured output validation and provider failure tested locally. A real recommendation requires a configured server-side model, key, job allowance and running worker. |
 
 ## MVP acceptance coverage
