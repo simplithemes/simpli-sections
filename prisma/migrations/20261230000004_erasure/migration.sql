@@ -1,0 +1,4 @@
+CREATE TABLE "ErasedOrder" (
+ "shop" TEXT NOT NULL,"orderRef" TEXT NOT NULL,"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY("shop","orderRef")
+);

@@ -53,8 +53,12 @@ export const loader = async ({ request }) => {
     json?.data?.currentAppInstallation?.activeSubscriptions || [];
 
   const hasActiveUnlimitedSubscription = activeSubscriptions.some((sub) => {
-    const name = String(sub?.name || "").trim().toLowerCase();
-    const status = String(sub?.status || "").trim().toUpperCase();
+    const name = String(sub?.name || "")
+      .trim()
+      .toLowerCase();
+    const status = String(sub?.status || "")
+      .trim()
+      .toUpperCase();
 
     return (
       status === "ACTIVE" &&
@@ -70,6 +74,7 @@ export const loader = async ({ request }) => {
     hasActiveUnlimitedSubscription || hasUnlimitedMetafield;
 
   return {
+    adaptiveEnabled: process.env.SIMPLI_ADAPTIVE_ENABLED === "true",
     apiKey: process.env.SHOPIFY_API_KEY || "",
     unlocked,
     hasUnlimitedPlan,
@@ -78,14 +83,48 @@ export const loader = async ({ request }) => {
 };
 
 export default function App() {
-  const { apiKey, unlocked, hasUnlimitedPlan } = useLoaderData();
+  const { apiKey, unlocked, hasUnlimitedPlan, adaptiveEnabled } =
+    useLoaderData();
   const location = useLocation();
   const qs = location.search || "";
 
   return (
     <AppProvider embedded apiKey={apiKey}>
       <s-app-nav>
-        <s-link href={`/app${qs}`}>Website Builder</s-link>
+        <s-link href={`/app${qs}`}>Overview</s-link>
+        {adaptiveEnabled && (
+          <s-link href={`/app/builder${qs}`}>Storefront Builder</s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/analytics${qs}`}>Analytics</s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/optimizer${qs}`}>AI Optimizer</s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/experiments${qs}`}>A/B Testing</s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/settings${qs}`}>Settings</s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/audiences${qs}`}>Audiences</s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/manage/templates${qs}`}>Templates</s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/manage/personalization${qs}`}>
+            Personalization
+          </s-link>
+        )}
+        {adaptiveEnabled && (
+          <s-link href={`/app/manage/recommendations${qs}`}>
+            Product Recommendations
+          </s-link>
+        )}
+        <s-link href={`/app/sections${qs}`}>Existing Sections</s-link>
+        <s-link href={`/app/billing${qs}`}>Billing</s-link>
         <s-link href={`/app/additional${qs}`}>My Sections</s-link>
       </s-app-nav>
 

@@ -1,3 +1,5 @@
+import PropTypes from "prop-types";
+import { sectionPropType } from "../data/section-prop-type";
 import { useMemo, useState } from "react";
 import { useLoaderData, useLocation } from "react-router";
 import { authenticate } from "../shopify.server";
@@ -110,7 +112,7 @@ export async function loader({ request }) {
 
   const hasUnlimitedPlan = activeSubscriptions.some(
     (sub) =>
-      sub?.name === "Simpli Sections — Unlimited Access" &&
+      sub?.name === "Simpli Sections â€” Unlimited Access" &&
       sub?.status === "ACTIVE",
   );
 
@@ -359,7 +361,7 @@ function SectionCard({
                 fontWeight: 950,
               }}
             >
-              View details →
+              View details â†’
             </span>
           </div>
         </div>
@@ -707,9 +709,9 @@ function UnlimitedPlanCard({ hasUnlimitedPlan, location }) {
             fontWeight: 700,
           }}
         >
-          <div>✓ Unlock all premium sections</div>
-          <div>✓ Future releases included</div>
-          <div>✓ No coding required</div>
+          <div>âœ“ Unlock all premium sections</div>
+          <div>âœ“ Future releases included</div>
+          <div>âœ“ No coding required</div>
         </div>
 
         {hasUnlimitedPlan ? (
@@ -726,7 +728,7 @@ function UnlimitedPlanCard({ hasUnlimitedPlan, location }) {
               fontWeight: 950,
             }}
           >
-            ✓ Unlimited Active
+            âœ“ Unlimited Active
           </div>
         ) : (
           <a
@@ -806,7 +808,7 @@ function UnlimitedPlanCard({ hasUnlimitedPlan, location }) {
             fontWeight: 900,
           }}
         >
-          Open My Sections →
+          Open My Sections â†’
         </a>
       </div>
     </div>
@@ -905,6 +907,25 @@ function HowItWorksCard() {
     </div>
   );
 }
+
+SectionCard.propTypes = {
+  section: sectionPropType,
+  location: PropTypes.shape({ search: PropTypes.string }),
+  isUnlocked: PropTypes.bool,
+  isFromUnlimited: PropTypes.bool,
+  hoveredSection: PropTypes.string,
+  setHoveredSection: PropTypes.func,
+};
+
+UnlimitedPlanCard.propTypes = {
+  hasUnlimitedPlan: PropTypes.bool,
+  location: PropTypes.shape({ search: PropTypes.string }),
+};
+
+AlertBanner.propTypes = {
+  status: PropTypes.string,
+  section: PropTypes.string,
+};
 
 export default function BillingPage() {
   const data = useLoaderData();

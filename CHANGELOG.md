@@ -119,3 +119,7 @@ Allow `SHOP_REDACT` webhook to process without admin context
 ## v2024.07.16
 
 Started tracking changes and releases using calver
+
+## Adaptive storefront feature branch
+
+Added merchant brand setup, catalog-backed templates and page editing, versioned publishing, custom audience rules, storefront and pixel extensions, consent-gated impressions, opt-in order reconciliation, experiment cohorts, job-based optimization, privacy requests and monthly usage limits. Existing Shopify billing remains the source of merchant subscription status. This branch has not been released.

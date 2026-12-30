@@ -2,7 +2,7 @@
   assign sid = block.id | replace: '_', ''
 %}
 
-<div class="ss-ba ss-ba-{{ sid }}" {{ block.shopify_attributes }}>
+<div data-simpli-module="before_after_slider" class="ss-ba ss-ba-{{ sid }}" {{ block.shopify_attributes }}>
   <div class="ss-ba__wrap">
     {% if block.settings.heading != blank %}
       <h2>{{ block.settings.heading }}</h2>
@@ -14,12 +14,12 @@
 
     <div class="ss-ba__box" style="--pos:{{ block.settings.start_position }}%">
       {% if block.settings.before_image %}
-        <img class="ss-ba__img" src="{{ block.settings.before_image | image_url: width: 1400 }}" alt="{{ block.settings.before_label | escape }}">
+        <img class="ss-ba__img" width="1400" height="{{ 1400 | divided_by: block.settings.before_image.aspect_ratio | round }}" src="{{ block.settings.before_image | image_url: width: 1400 }}" alt="{{ block.settings.before_label | escape }}">
       {% endif %}
 
       {% if block.settings.after_image %}
         <div class="ss-ba__after">
-          <img class="ss-ba__img" src="{{ block.settings.after_image | image_url: width: 1400 }}" alt="{{ block.settings.after_label | escape }}">
+          <img class="ss-ba__img" width="1400" height="{{ 1400 | divided_by: block.settings.after_image.aspect_ratio | round }}" src="{{ block.settings.after_image | image_url: width: 1400 }}" alt="{{ block.settings.after_label | escape }}">
         </div>
       {% endif %}
 
@@ -33,22 +33,7 @@
   </div>
 </div>
 
-<script>
-(() => {
-  const root = document.querySelector('.ss-ba-{{ sid }}');
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = '1';
 
-  const box = root.querySelector('.ss-ba__box');
-  const range = root.querySelector('.ss-ba__range');
-
-  if (!box || !range) return;
-
-  range.addEventListener('input', () => {
-    box.style.setProperty('--pos', range.value + '%');
-  });
-})();
-</script>
 
 <style>
 .ss-ba-{{ sid }}{
@@ -167,6 +152,7 @@
 
 {% schema %}
 {
+  "javascript": "before_after_slider.js",
   "name": "SS Before After Slider",
   "target": "section",
   "settings": [

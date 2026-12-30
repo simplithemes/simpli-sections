@@ -1,0 +1,48 @@
+# Development preview for standoutb. Order receipt matching requires separate Shopify approval.
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "1834e252e45d75072a226db1f3ce1f20"
+name = "Simpli Sections"
+application_url = "https://simpli-sections-production.up.railway.app"
+embedded = true
+handle = "simpli-sections"
+
+[network_access]
+allowed_sources = ["https://simpli-sections-production.up.railway.app"]
+
+[access_scopes]
+scopes = "read_products,write_pixels,read_customer_events"
+
+[build]
+dev_store_url = "standoutb.myshopify.com"
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2026-04"
+
+[auth]
+redirect_urls = [
+  "https://simpli-sections-production.up.railway.app/auth/callback",
+  "https://simpli-sections-production.up.railway.app/auth/shopify/callback",
+  "https://simpli-sections-production.up.railway.app/api/auth/callback"
+]
+
+[pos]
+embedded = true
+[[webhooks.subscriptions]]
+compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+uri = "/webhooks"
+
+[[webhooks.subscriptions]]
+topics = ["app/uninstalled"]
+uri = "/webhooks/app/uninstalled"
+
+[[webhooks.subscriptions]]
+topics = ["app/scopes_update"]
+uri = "/webhooks/app/scopes_update"
+
+
+
+[[webhooks.subscriptions]]
+topics = ["app_subscriptions/update"]
+uri = "/webhooks/subscriptions"

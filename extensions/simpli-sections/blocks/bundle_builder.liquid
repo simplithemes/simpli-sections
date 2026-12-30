@@ -12,7 +12,7 @@
     <div class="ss-bb__items">
       {% for product in block.settings.products limit: 3 %}
         <div class="ss-bb__item">
-          <img src="{{ product.featured_image | image_url: width: 300 }}">
+          <img width="300" height="{{ 300 | divided_by: product.featured_image.aspect_ratio | round }}" src="{{ product.featured_image | image_url: width: 300 }}">
           <div>
             <strong>{{ product.title }}</strong>
             <span>{{ product.price | money }}</span>

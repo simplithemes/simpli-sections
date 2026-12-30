@@ -4,7 +4,7 @@
 %}
 
 {% if product %}
-<div class="ss-pack ss-pack-{{ sid }}" {{ block.shopify_attributes }}>
+<div data-simpli-module="pack_selector" data-added-text="{{ block.settings.added_text | escape }}" data-button-text="{{ block.settings.button_text | escape }}" class="ss-pack ss-pack-{{ sid }}" {{ block.shopify_attributes }}>
   <div class="ss-pack__wrap">
     {% if block.settings.heading != blank %}
       <h2>{{ block.settings.heading }}</h2>
@@ -60,48 +60,7 @@
   </div>
 </div>
 
-<script>
-(() => {
-  const root = document.querySelector('.ss-pack-{{ sid }}');
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = '1';
 
-  const cards = root.querySelectorAll('.ss-pack__card');
-  const btn = root.querySelector('.ss-pack__btn');
-
-  cards.forEach(card => {
-    card.addEventListener('click', () => {
-      cards.forEach(c => c.classList.remove('is-active'));
-      card.classList.add('is-active');
-    });
-  });
-
-  btn.addEventListener('click', async () => {
-    const selected = root.querySelector('input:checked');
-    const variantId = btn.dataset.variant;
-    const qty = selected ? Number(selected.dataset.qty || 1) : 1;
-
-    btn.disabled = true;
-
-    try {
-      await fetch('/cart/add.js', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ id: variantId, quantity: qty })
-      });
-
-      document.dispatchEvent(new CustomEvent('cart:refresh'));
-      document.dispatchEvent(new CustomEvent('cart:open'));
-      btn.textContent = '{{ block.settings.added_text }}';
-      setTimeout(() => btn.textContent = '{{ block.settings.button_text }}', 1600);
-    } catch(e) {
-      btn.textContent = 'Try again';
-    }
-
-    btn.disabled = false;
-  });
-})();
-</script>
 
 <style>
 .ss-pack-{{ sid }}{
@@ -190,6 +149,7 @@
 
 {% schema %}
 {
+  "javascript": "pack_selector.js",
   "name": "SS Pack Selector",
   "target": "section",
   "settings": [

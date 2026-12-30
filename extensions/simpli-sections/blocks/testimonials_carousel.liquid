@@ -2,7 +2,7 @@
   assign sid = block.id | replace: '_', ''
 %}
 
-<div class="ss-tc ss-tc-{{ sid }}" {{ block.shopify_attributes }}>
+<div data-simpli-module="testimonials_carousel" data-autoplay-speed="{{ block.settings.autoplay_speed | times: 1000 | escape }}" class="ss-tc ss-tc-{{ sid }}" {{ block.shopify_attributes }}>
   <div class="ss-tc__wrap">
     {% if block.settings.heading != blank or block.settings.subheading != blank %}
       <div class="ss-tc__head">
@@ -43,20 +43,7 @@
   </div>
 </div>
 
-<script>
-(() => {
-  const root = document.querySelector('.ss-tc-{{ sid }}');
-  if (!root || root.dataset.ready) return;
-  root.dataset.ready = '1';
-  const track = root.querySelector('.ss-tc__track');
-  if (!track || track.children.length < 2) return;
-  let i = 0;
-  setInterval(() => {
-    i = (i + 1) % track.children.length;
-    track.scrollTo({ left: track.children[i].offsetLeft, behavior: 'smooth' });
-  }, {{ block.settings.autoplay_speed | times: 1000 }});
-})();
-</script>
+
 
 <style>
 .ss-tc-{{ sid }}{
@@ -144,6 +131,7 @@
 
 {% schema %}
 {
+  "javascript": "testimonials_carousel.js",
   "name": "SS Testimonials Carousel",
   "target": "section",
   "settings": [

@@ -14,21 +14,105 @@ datasource db {
 }
 
 model Session {
-  id            String    @id
-  shop          String
-  state         String
-  isOnline      Boolean   @default(false)
-  scope         String?
-  expires       DateTime?
-  accessToken   String
-  userId        BigInt?
-  firstName     String?
-  lastName      String?
-  email         String?
-  accountOwner  Boolean   @default(false)
-  locale        String?
-  collaborator  Boolean?  @default(false)
-  emailVerified Boolean?  @default(false)
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
   refreshToken        String?
   refreshTokenExpires DateTime?
+}
+
+model TrackingInstallation {
+  shop         String           @id
+  key          String           @unique
+  enabled      Boolean          @default(false)
+  events       VisitorEvent[]
+  receipts     OrderReceipt[]
+  sessionLimit Int              @default(0)
+  metered      MeteredSession[]
+}
+
+model VisitorEvent {
+  id           Int                  @id @default(autoincrement())
+  shop         String
+  installation TrackingInstallation @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  eventId      String
+  sessionId    String
+  kind         String
+  orderRef     String?
+  experiment   String?
+  variant      String?
+  placement    String?
+  occurredAt   DateTime
+
+  @@unique([shop, eventId])
+  @@index([shop, occurredAt])
+  @@index([shop, sessionId])
+  @@index([shop, orderRef])
+  @@index([occurredAt])
+}
+
+model OptimizationJob {
+  id        String   @id @default(cuid())
+  shop      String
+  state     String   @default("queued")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  snapshot  String
+  result    String?
+  tokens    Int      @default(0)
+
+  @@index([shop, createdAt])
+  @@index([state, createdAt])
+}
+
+model OrderReceipt {
+  shop            String
+  installation    TrackingInstallation @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  orderRef        String
+  processedAt     DateTime
+  sourceUpdatedAt DateTime
+  amount          String
+  currency        String
+  cancelled       Boolean
+
+  @@id([shop, orderRef])
+  @@index([shop, processedAt])
+}
+
+model PrivacyExport {
+  shop      String
+  requestId String
+  report    String
+  createdAt DateTime @default(now())
+
+  @@id([shop, requestId])
+}
+
+model ErasedOrder {
+  shop      String
+  orderRef  String
+  createdAt DateTime @default(now())
+
+  @@id([shop, orderRef])
+}
+
+model MeteredSession {
+  shop         String
+  installation TrackingInstallation @relation(fields: [shop], references: [shop], onDelete: Cascade)
+  period       String
+  sessionId    String
+
+  @@id([shop, period, sessionId])
 }
