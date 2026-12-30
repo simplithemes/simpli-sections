@@ -118,7 +118,8 @@ export default function Settings() {
           </li>
           <li>
             Use Add placement in theme editor, choose its position and save the
-            theme.
+            theme. If the template is at its section limit, open an existing
+            Apps section and choose Add block → Apps → Adaptive page.
           </li>
           <li>
             <Link to={"/app/analytics" + search}>Configure tracking</Link> to

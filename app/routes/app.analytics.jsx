@@ -84,11 +84,11 @@ export async function action({ request }) {
     query CurrentPixel { webPixel { id } }`,
     )
     .catch((error) => {
-      if (
-        error.body?.errors?.graphQLErrors?.every(
-          (e) => e.extensions?.code === "NO_WEB_PIXEL_FOUND",
-        )
-      )
+      const errors = error.body?.errors?.graphQLErrors;
+      const missing = (entry) =>
+        entry.extensions?.code === "NO_WEB_PIXEL_FOUND" ||
+        entry.message === "No web pixel was found for this app.";
+      if (errors?.length ? errors.every(missing) : missing(error))
         return null;
       throw error;
     });

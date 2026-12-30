@@ -165,6 +165,14 @@ import { evaluate, assignVariant } from "./audience-rules.js";
       );
       for (const hero of heroes) hero.hidden = hero !== winner;
     };
+    observePending() {
+      if (!this.observer) return;
+      this.observer.disconnect();
+      for (const panel of this.querySelectorAll("[data-audience]")) {
+        if (!this.reported.has(panel)) this.observer.observe(panel);
+      }
+    }
+    reported = new WeakSet();
     onConsent = () => {
       if (
         window.Shopify?.customerPrivacy &&
@@ -185,6 +193,7 @@ import { evaluate, assignVariant } from "./audience-rules.js";
         }
       }
       this.refresh();
+      this.observePending();
     };
     connectedCallback() {
       if (typeof IntersectionObserver !== "undefined") {
@@ -218,21 +227,21 @@ import { evaluate, assignVariant } from "./audience-rules.js";
               );
               if (published) {
                 Promise.resolve(published).catch(() => {});
+                this.reported.add(entry.target);
                 this.observer.unobserve(entry.target);
               }
             }
           },
           { threshold: 0.25 },
         );
-        for (const panel of this.querySelectorAll("[data-audience]"))
-          this.observer.observe(panel);
+        this.observePending();
       }
       this.refresh();
       document.addEventListener("visitorConsentCollected", this.onConsent);
       window.Shopify?.loadFeatures?.(
         [{ name: "consent-tracking-api", version: "0.1" }],
         (err) => {
-          if (!err && this.isConnected) this.refresh();
+          if (!err && this.isConnected) this.onConsent();
         },
       );
     }
